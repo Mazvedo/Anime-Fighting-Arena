@@ -1,0 +1,4 @@
+# Kisuke Urahara
+Base: Anime_Fighting_Arena_Yoruichi_Sprite_Refinado.zip.
+47 comandos (44 originais e 3 aliases), rig articulado em pixel art, chapéu verde e branco, haori, quimono verde, sandálias e Benihime. Ondas de energia vermelha, escudo ofensivo próximo, rede carmesim, rajada rosa/violeta, erupções e pilares alaranjados; Bankai com aparição desenhada por código e fundo cinematográfico. Recriação aproximada da referência em vídeo, sem assets retirados do vídeo. Os números de acertos foram adaptados ao balanceamento do jogo, não medidos no vídeo. Exportador nativo: python exportar_urahara.py.
+Verificação neste ambiente: compilação Python, carregamento do personagem, renderização de quadros pelo código original com camada compatível de Pillow. Pygame nativo não disponível; partida completa não testada.

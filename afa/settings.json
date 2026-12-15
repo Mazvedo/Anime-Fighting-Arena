@@ -1,0 +1,11 @@
+{
+  "fullscreen": false,
+  "round_time": 99,
+  "rounds_to_win": 2,
+  "show_hitboxes": false,
+  "volume": 0.7,
+  "music_volume": 0.45,
+  "gamepad_first_player": 1,
+  "gamepad_rumble": true,
+  "gamepad_map": {}
+}

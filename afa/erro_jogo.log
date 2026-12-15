@@ -1,0 +1,16 @@
+2026-12-15 09:38:54,740 ERROR Luta: tick=0, fase=intro, lutadores=[('qin_shi_huang', 'intro', None, -1), ('sukuna_shinjuku', 'intro', None, -1)]
+2026-12-15 09:38:54,741 ERROR Erro fatal no jogo
+Traceback (most recent call last):
+  File "C:\Users\20261011110039.IFRN\Downloads\afa\main.py", line 20, in <module>
+    game.run()
+    ~~~~~~~~^^
+  File "C:\Users\20261011110039.IFRN\Downloads\afa\game.py", line 96, in run
+    self.scene.draw(canvas)
+    ~~~~~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\20261011110039.IFRN\Downloads\afa\scenes.py", line 413, in draw
+    self.intro_director.draw(w,m)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "C:\Users\20261011110039.IFRN\Downloads\afa\cinematic_intros.py", line 198, in draw
+    motion,motif,guests,title,_=PROFILES[cid];col=COLORS[motif];face=f.facing
+                                ~~~~~~~~^^^^^
+KeyError: 'qin_shi_huang'

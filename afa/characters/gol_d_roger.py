@@ -1,0 +1,55 @@
+"""Gol D. Roger: original arcade interpretation of the supplied video."""
+import math
+from dataclasses import replace
+from attacks import AttackData,ProjectileData
+from characters.base import CharacterData
+from characters.ninja_rework import SLOTS,ALIASES
+BASE=dict(lean=0,hip=(0,0),head=(0,0),arm_f=(75,140),arm_b=(-20,50),leg_f=(22,-8),leg_b=(-25,-8),ground=True,roger_blade=-155)
+ROWS=[('Corte de Ace','slash',1),('Chute do capitão','kick',1),('Sequência de Ace','rush',4),('Corte de Haki','wave',1),('Turbilhão de Ace','vortex',4),('Kamusari','divine',10),('Corte em avanço','dash',1),('Chute giratório','spin',1),('Corte ascendente','rise',3),('Investida do Rei','charge',4),('Corte cruzado','cross',4),('Tempestade de Haki','storm',18),('Corte baixo','low',1),('Rasteira','sweep',1),('Ascensão de Ace','rise',2),('Onda rasteira','wave',1),('Giro rasteiro','vortex',5),('Ruptura do solo','storm',12),('Corte aéreo','slash',1),('Chute aéreo','kick',1),('Corte aéreo forte','rise',3),('Mergulho de Ace','drop',3),('Onda aérea','wave',1),('Turbilhão aéreo','vortex',5),('Kamusari aéreo','divine',10),('Corte diagonal','slash',1),('Chute descendente','kick',1),('Onda diagonal','wave',1),('Corte cruzado aéreo','cross',4),('Tempestade aérea','storm',18),('Projeção do capitão','throw',1),('Turbilhão do Rei dos Piratas','cyclone',32),('Haki do Conquistador','storm',36),('Kamusari: impacto final','finale',10),('Turbilhão do Rei aéreo','cyclone',32),('Haki do Conquistador aéreo','storm',36),('Kamusari final aéreo','finale',10),('Corte de entrada','slash',1),('Corte reverso','crosscut',1),('Corte ascendente','rise',1),('Corte final de Ace','dash',1),('Chute lateral','kick',1),('Giro do capitão','spin',1),('Corte descendente','drop',1)]
+assert len(ROWS)==len(SLOTS)
+TABLE=dict(zip(SLOTS,ROWS))
+PROJ={'wave':(110,76,76,64),'vortex':(148,124,70,65),'divine':(355,150,170,70),'charge':(145,100,76,60),'cross':(150,115,76,63),'storm':(330,225,100,100),'cyclone':(230,240,85,105),'finale':(480,250,185,105)}
+def spec(slot):return TABLE.get(ALIASES.get(slot,slot),ROWS[0])
+def ease(t):t=max(0,min(1,t));return t*t*(3-2*t)
+def pose_at(slot,u,m):
+ from sprites import full,lerp_pose
+ _,k,n=spec(slot);a=dict(BASE);b=dict(a,lean=-13,arm_f=(135,160),arm_b=(-36,30),roger_blade=-140);c=dict(a,lean=17,arm_f=(85,95),arm_b=(-28,38),leg_f=(37,-12),leg_b=(-38,-12),roger_blade=-14)
+ if k in ('kick','spin','sweep'):
+  b.update(leg_f=(65,-40),roger_blade=-100);c.update(lean=-16,leg_f=(95,92),arm_f=(65,150),roger_blade=-115)
+  if k=='spin':c.update(leg_b=(95,90),leg_f=(10,-10))
+  if k=='sweep':c.update(hip=(0,12),leg_f=(95,80),leg_b=(32,-60))
+ if k in ('rise','drop','low','crosscut'):
+  c.update(arm_f=(140,155) if k=='rise' else (70,65),roger_blade=-105 if k=='rise' else 32 if k=='drop' else 4,lean=8 if k=='rise' else 24)
+ if k in ('dash','charge'):b.update(lean=28,leg_f=(40,-25));c.update(lean=26,roger_blade=4)
+ if k in ('storm','divine','finale'):b.update(arm_f=(145,160),roger_blade=-135,lean=-8);c.update(arm_f=(89,95),roger_blade=-10,lean=15)
+ if u<.18:p=lerp_pose(full(a),full(b),ease(u/.18))
+ elif u<1/3:p=lerp_pose(full(b),full(c),ease((u-.18)/(1/3-.18)))
+ elif u<.84:
+  p=full(c);w=math.sin((u-1/3)*math.tau*max(1,min(n,12)))
+  if k in ('rush','vortex','cyclone','cross'):p.update(arm_f=(100+w*47,110+w*45),roger_blade=-50+w*110,lean=8+w*12)
+  elif k in ('storm','finale'):p.update(roger_blade=-15+w*9,lean=12+w*2)
+ else:p=lerp_pose(full(c),full(a),ease((u-.84)/.16))
+ if slot.startswith('cr'):p.update(hip=(0,11),leg_b=(35,-58))
+ if slot.startswith('air'):p.update(ground=False,leg_b=(-35,-28))
+ p['roger_phase']=u*math.tau*3;return full(p)
+def intro_pose(u):
+ from sprites import full,lerp_pose
+ p=lerp_pose(full(dict(BASE,arm_f=(115,155),roger_blade=-145)),full(BASE),ease(u));p['roger_phase']=u*math.tau;return p
+def run_poses():
+ from sprites import full
+ return [full(dict(BASE,lean=18,arm_f=(70,130),roger_blade=-85,leg_f=(42*math.sin(i*math.tau/12),-8+24*math.cos(i*math.tau/12)),leg_b=(-42*math.sin(i*math.tau/12),-8-24*math.cos(i*math.tau/12)),roger_phase=i*math.tau/12)) for i in range(12)]
+def build():
+ moves={};poses={}
+ for slot,(name,k,n) in TABLE.items():
+  air=slot.startswith('air');low=slot.startswith('cr') or k=='sweep';sup='ult' in slot;combo=slot.startswith('combo');gap=5 if n>1 else 0;start=6 if not sup else 18;moving=k in ('dash','rush','thrust');level='overhead' if air else 'low' if low else 'mid'
+  m=AttackData(name,start,(n-1)*gap+4,13,damage=63 if n==1 else 35,hitbox=(-5,47 if low else 76,98 if moving else 76,45 if low else 68),level=level,hitstun=24,blockstun=13,knockback=0 if n>1 or combo else 135,block_knockback=5 if n>1 else 28,hitstop=0 if n>1 else 4,rehit=gap,move_vx=760 if moving else 0,move_window=(0,start+2) if moving else None,hover_air=air,scaling_floor=.6,spark='heavy',cancels=('lp','lk','hv','sp','sk','ult') if combo or slot in ('lp','lk') else ())
+  if k=='throw':m=AttackData(name,5,2,35,damage=125,is_throw=True,throw_range=46,throw_release=16,launch=(230,210),spark='heavy')
+  if k in PROJ:
+   w,h,offset,height=PROJ[k];gap=4 if n>=20 else 6;life=48 if k=='wave' else (n-1)*gap+3;start=32 if sup else 14
+   pd=ProjectileData(f'roger:{k}:{slot}',65 if sup else 54,520 if k=='wave' else 0,(w,h),(offset,height),lifetime=life,power=8 if sup else 4,colors=((255,238,229),(220,20,38)),level=level,hitstun=gap+22,blockstun=14,knockback=0,block_knockback=0,hitstop=0,rehit=0 if k=='wave' else gap,scaling_floor=.58,spark='ultimate' if sup else 'heavy',shake=.16 if sup else .06)
+   m=AttackData(name,start,1,life+15,projectile=pd,projectile_frame=start,hover_air=air,spark='ultimate' if sup else 'heavy',move_vx=780 if k=='charge' and not air else 0,move_window=(0,start-1) if k=='charge' and not air else None)
+  moves[slot]=m;poses[slot]=[pose_at(slot,u,m) for u in (0,.16,1/3,.48,.64,.83,1)]
+ for dst,src in ALIASES.items():moves[dst]=replace(moves[src]);poses[dst]=poses[src]
+ poses['idle']=[dict(BASE,hip=(0,.45*math.sin(i*math.tau/8)),roger_phase=i*math.tau/8,roger_blade=-155) for i in range(8)];poses['intro']=[intro_pose(i/12) for i in range(13)];poses['win']=[intro_pose(1)]
+ rig=dict(roger_sprite=True,skin=(224,169,113),hair=(27,20,25),eye=(40,25,24),torso=(194,91,114),under=(224,169,113),belt=(205,151,43),arm_up=(190,79,111),arm_lo=(190,79,111),glove=(224,169,113),leg_up=(226,158,43),leg_lo=(226,158,43),boot=(79,43,31),armor=(245,213,99),aura=(231,30,48),scale=1.22,canvas_w=280)
+ return CharacterData(id='gol_d_roger',name='Gol D. Roger',anime='One Piece',title='Rei dos Piratas',accent=rig['aura'],rig=rig,moves=moves,poses=poses,walk_speed=238,back_speed=182,dash_speed=890,dash_frames=13,backdash_speed=520,backdash_frames=12,backdash_invuln=7,jump_velocity=520,jump_forward=270,jump_back=220,stand_h=102,crouch_h=58,air_h=73,pushbox_w=40)
