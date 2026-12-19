@@ -289,5 +289,8 @@ A licença de distribuição do código e dos recursos não foi especificada nes
 Davi de Azevedo Ferreira; Renan Brito Azevedo; Arthur Vinícius Domingos Galvão
 
 ---
+## IAs utilizadas
+
+Codex; Gemini; Claude
 
 **ANIME FIGHTING ARENA** — O encontro de grandes universos em um jogo de luta.
